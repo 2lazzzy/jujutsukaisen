@@ -31,7 +31,7 @@
 - 영역 그림: 영역마다 좌표 생성기와 셰이더 조각 세 개 (`src/domains`, 규약은 `src/domains/README.md`)
 - 2.5D: 손을 따라 움직이는 시점, 깊이에 따른 원근과 초점 흐림
 - 화면: React, TypeScript, Three.js, React Three Fiber
-- 소리: 효과음은 Web Audio로 합성 (`src/sound.ts`), 영역전개 외침은 ElevenLabs로 새로 만든 일본어 음성 (`public/voice`, `tools/chants.mjs`)
+- 소리: 효과음은 Web Audio로 합성 (`src/sound.ts`), 영역전개 외침은 차현 님의 성대모사 쇼츠(youtube.com/shorts/zfnHbTu0_x8)에서 허락을 받고 잘라 쓴 음성이고, 쇼츠에 없는 진안상애만 ElevenLabs로 만든 음성 (`public/voice`, `tools/chants.mjs`)
 
 ## 실행
 
@@ -49,4 +49,4 @@ pnpm build
 
 ## 저작권
 
-코드는 MIT 라이선스입니다. 영역의 이름과 설정은 아쿠타미 게게의 만화 "주술회전"과 그 애니메이션의 것이고, 이 프로젝트는 공식과 관련이 없는 비영리 팬 작업입니다. 원작의 그림, 영상, 음원과 성우 음성은 들어 있지 않습니다. 외침은 원작 성우가 아닌 TTS 목소리로 새로 만들었습니다.
+코드는 MIT 라이선스입니다. 영역의 이름과 설정은 아쿠타미 게게의 만화 "주술회전"과 그 애니메이션의 것이고, 이 프로젝트는 공식과 관련이 없는 비영리 팬 작업입니다. 원작의 그림, 영상, 음원과 성우 음성은 들어 있지 않습니다. 외침 음성 넷은 차현 님(@차현입니다)의 성대모사이고 허락을 받아 썼습니다.
