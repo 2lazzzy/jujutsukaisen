@@ -9,7 +9,7 @@ export const CHANTS = {
   shrine: { voice: '2UGDsJpBJAiAlF0jQQ7x', text: '[menacing, low] 領域展開。[pause] ふくまみづし。' },
   garden: { voice: 'ss9cJxDAEMXP4wfQ3GPr', text: '[intense] ふるべ、ゆらゆら。[pause] 領域展開。[pause] かんごうあんえいてい。' },
   perfection: { voice: 'EbuvaInXUGWtpYRUnKLQ', text: '[playful, unhinged] 領域展開。[pause] じへいえんどんか。' },
-  love: { voice: '4sirbXwrtRlmPV80MJkQ', text: '[quiet, determined] 領域展開。[pause] しんがんそうあい。' },
+  love: { voice: 'DOL4zlUH4vnnX1hByxsw', text: '[calm, confident] 領域展開。[pause] しんがんそうあい。' },
 };
 
 const key = process.env.ELEVENLABS_API_KEY;
