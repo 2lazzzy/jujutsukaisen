@@ -27,7 +27,7 @@ type Stage = {
   camera: React.RefObject<CameraView>;
   sound: Sound;
   /** A figure began: 0 released, 1 the title, 2 and up a domain. `live` is false for the idle preview. */
-  onFigure: (figure: number, live: boolean) => void;
+  onFigure: (figure: number, live: boolean, domain: number) => void;
   onCamera: (on: boolean) => void;
   toggleView: () => void;
   toggleSound: () => void;
@@ -178,7 +178,7 @@ function Field({camera, sound, onFigure, onCamera, toggleView, toggleSound}: Sta
     if (pose || touching || control.domain) idle.current.lastLive = now;
     if (figure !== shown.current) {
       shown.current = figure;
-      onFigure(figure, live);
+      onFigure(figure, live, control.domain);
     }
   }, -2);
   return <Swarm input={input} camera={camera}/>;
@@ -192,7 +192,7 @@ function App() {
   const soundButton = useRef<HTMLButtonElement>(null);
   const stage = useMemo<Stage>(() => ({
     camera, sound,
-    onFigure(figure, live) {
+    onFigure(figure, live, cast) {
       const el = caption.current;
       if (el) {
         const domain = DOMAINS[figure - TITLE - 1];
@@ -204,9 +204,15 @@ function App() {
       }
       document.documentElement.dataset.domain = String(Math.max(0, figure - TITLE));
       if (!live) return;
-      if (figure === TITLE) sound.charge(CAST_MS / 1000);
-      else if (figure > TITLE) sound.burst();
-      else sound.release();
+      if (figure === TITLE) {
+        sound.charge(CAST_MS / 1000);
+        const chanted = DOMAINS[cast - 1];
+        if (chanted) sound.chant(chanted.key);
+      } else if (figure > TITLE) sound.burst();
+      else {
+        sound.hush();
+        sound.release();
+      }
     },
     onCamera(on) {
       if (viewButton.current) viewButton.current.hidden = !on;

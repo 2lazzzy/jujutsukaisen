@@ -3,6 +3,20 @@ export function createSound() {
   let ctx: AudioContext | null = null;
   let muted = false;
   let noise: AudioBuffer | null = null;
+  // The spoken chants (public/voice/<key>.mp3), decoded once on first use.
+  const voices = new Map<string, Promise<AudioBuffer | null>>();
+  let speaking: AudioBufferSourceNode | null = null;
+  const voiceBuffer = (key: string) => {
+    if (!ctx) return Promise.resolve(null);
+    const context = ctx;
+    let buffer = voices.get(key);
+    if (!buffer) {
+      buffer = fetch(`/voice/${key}.mp3`).then(res => res.ok ? res.arrayBuffer() : null)
+        .then(data => data ? context.decodeAudioData(data) : null).catch(() => null);
+      voices.set(key, buffer);
+    }
+    return buffer;
+  };
 
   function voice(shape: (at: number, out: GainNode, ctx: AudioContext) => void) {
     if (muted || !ctx || ctx.state !== 'running') return;
@@ -45,9 +59,31 @@ export function createSound() {
       try {
         ctx ??= new AudioContext();
         if (ctx.state === 'suspended') void ctx.resume();
+        if (!voices.size) ['void', 'shrine', 'garden', 'perfection', 'love'].forEach(voiceBuffer);
       } catch { /* no audio on this device */ }
     },
-    toggle() { return muted = !muted; },
+    toggle() {
+      muted = !muted;
+      if (muted) { speaking?.stop(); speaking = null; }
+      return muted;
+    },
+    /** The character speaks the domain's chant. A new chant cuts off the one before. */
+    chant(key: string) {
+      speaking?.stop();
+      speaking = null;
+      void voiceBuffer(key).then(buffer => {
+        if (!buffer || muted || !ctx || ctx.state !== 'running') return;
+        const source = ctx.createBufferSource(), gain = ctx.createGain();
+        source.buffer = buffer;
+        gain.gain.value = 1.1;
+        source.connect(gain).connect(ctx.destination);
+        source.start();
+        speaking = source;
+        source.onended = () => { if (speaking === source) speaking = null; };
+      });
+    },
+    /** Silence a chant that is still speaking (the domain was let go). */
+    hush() { speaking?.stop(); speaking = null; },
     /** The title is being written: a low tone climbs. */
     charge(seconds: number) {
       voice((at, out, ctx) => {
