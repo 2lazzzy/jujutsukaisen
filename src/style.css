@@ -21,7 +21,7 @@ canvas { display: block; }
   margin: 0; padding: 0; list-style: none; display: grid; gap: 7px;
   color: #dfe3f5; font-size: 13px; font-weight: 500; line-height: 1; pointer-events: none;
 }
-.guide li { display: flex; align-items: center; gap: 8px; opacity: .78; }
+.guide li { font-family: 'Yuji Syuku', 'Hiragino Mincho ProN', serif; letter-spacing: .06em; display: flex; align-items: center; gap: 8px; opacity: .78; }
 .guide .sign { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .guide kbd {
   min-width: 14px; padding: 3px 5px; border: 1px solid #ffffff38; border-radius: 5px;

@@ -198,7 +198,6 @@ function App() {
         const domain = DOMAINS[figure - TITLE - 1];
         if (domain) {
           el.querySelector('.hanja')!.textContent = domain.hanja;
-          el.querySelector('.name')!.textContent = domain.name;
         }
         el.dataset.open = String(!!domain);
       }
@@ -248,17 +247,17 @@ function App() {
     <Canvas dpr={[1, 1.75]} gl={{alpha: false, antialias: false, powerPreference: 'high-performance'}} aria-label="손 모양으로 펼치는 영역" aria-describedby="instructions" tabIndex={0} fallback={<span>WebGL 2를 지원하는 브라우저에서 열어 주세요.</span>}>
       <Field {...stage}/>
     </Canvas>
-    <p className="caption" ref={caption} data-open="false" aria-live="polite"><span className="hanja"/><span className="name"/></p>
+    <p className="caption" ref={caption} data-open="false" aria-live="polite"><span className="hanja"/></p>
     <div className="chrome" ref={chrome}>
       <ul className="guide" aria-hidden="true">
-        {DOMAINS.map((domain, i) => <li key={domain.name}><SignIcon fingers={domain.fingers}/><kbd>{i + 1}</kbd>{domain.name}</li>)}
-        <li><SignIcon fingers={[false, false, false, false]}/><kbd>Esc</kbd>해제</li>
+        {DOMAINS.map((domain, i) => <li key={domain.name}><SignIcon fingers={domain.fingers}/><kbd>{i + 1}</kbd>{domain.hanja}</li>)}
+        <li><SignIcon fingers={[false, false, false, false]}/><kbd>Esc</kbd>解除</li>
       </ul>
       <div className="controls">
-        <button type="button" ref={viewButton} hidden aria-pressed="true" aria-label="카메라 화면 보이기" title="카메라 화면 (V)" onClick={stage.toggleView}>
+        <button type="button" ref={viewButton} hidden aria-pressed="true" aria-label="カメラ映像" title="カメラ映像 (V)" onClick={stage.toggleView}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h10.5v9H4zM14.5 10.5l5.5-3v9l-5.5-3z"/></svg>
         </button>
-        <button type="button" ref={soundButton} aria-pressed="true" aria-label="소리" title="소리 (M)" onClick={() => { sound.unlock(); stage.toggleSound(); }}>
+        <button type="button" ref={soundButton} aria-pressed="true" aria-label="音声" title="音声 (M)" onClick={() => { sound.unlock(); stage.toggleSound(); }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg>
         </button>
       </div>
