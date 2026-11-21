@@ -33,7 +33,7 @@
 - 영역 그림: 영역마다 좌표 생성기와 셰이더 조각 세 개 (`src/domains`, 규약은 `src/domains/README.md`)
 - 2.5D: 손을 따라 움직이는 시점, 깊이에 따른 원근과 초점 흐림
 - 화면: React, TypeScript, Three.js, React Three Fiber
-- 소리: 효과음은 Web Audio로 합성 (`src/sound.ts`), 영역전개 외침은 차현 님의 성대모사 쇼츠(youtube.com/shorts/zfnHbTu0_x8)에서 허락을 받고 잘라 쓴 음성이고, 쇼츠에 없는 진안상애만 ElevenLabs로 만든 음성 (`public/voice`, `tools/chants.mjs`)
+- 소리: 화면 전환 효과음은 없고(코드는 `src/sound.ts`에 남아 있음), 영역전개 외침은 차현 님의 성대모사 쇼츠(youtube.com/shorts/zfnHbTu0_x8)에서 허락을 받고 잘라 쓴 음성이고, 쇼츠에 없는 진안상애만 ElevenLabs로 만든 음성 (`public/voice`, `tools/chants.mjs`)
 
 ## 실행
 

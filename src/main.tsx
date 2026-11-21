@@ -204,15 +204,11 @@ function App() {
       }
       document.documentElement.dataset.domain = String(Math.max(0, figure - TITLE));
       if (!live) return;
+      // Only the spoken chant: the synthesised transition effects were taken out on 2026-11-22.
       if (figure === TITLE) {
-        sound.charge(CAST_MS / 1000);
         const chanted = DOMAINS[cast - 1];
         if (chanted) sound.chant(chanted.key);
-      } else if (figure > TITLE) sound.burst();
-      else {
-        sound.hush();
-        sound.release();
-      }
+      } else if (figure === 0) sound.hush();
     },
     onCamera(on) {
       if (viewButton.current) viewButton.current.hidden = !on;
