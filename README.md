@@ -2,6 +2,8 @@
 
 손 모양을 반 초 유지하면 입자가 "領域展開"를 쓰고, 손끝에서 구가 퍼지며 화면 전체가 영역으로 바뀌는 웹캠 인터랙티브 아트입니다. [눈결](https://github.com/2lazzzy/nungyeol)의 입자 엔진을 바탕으로 만든 주술회전 팬 작업입니다.
 
+- 사이트: https://jujutsukaisen.2lazzzy.com
+
 | 손 모양 (엄지는 상관없음) | 키 | 영역 |
 |---|---|---|
 | 검지, 중지 | 1 | 무량공처 無量空処 |
@@ -45,6 +47,7 @@ http://127.0.0.1:8139 을 열고 화면을 눌러 카메라를 허용하세요. 
 ```bash
 pnpm test
 pnpm build
+npx wrangler deploy   # jujutsukaisen.2lazzzy.com (Cloudflare Workers)
 ```
 
 ## 저작권

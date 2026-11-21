@@ -26,10 +26,11 @@ const browser = await chromium.launch({
   args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-webgl', '--hide-scrollbars', '--mute-audio'],
 });
 const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+const base = args.base ?? `http://127.0.0.1:${port}`;
 const problems = [];
 page.on('console', message => { if (message.type() === 'error') problems.push(message.text()); });
 page.on('pageerror', error => problems.push(String(error)));
-await page.goto(`http://127.0.0.1:${port}/?${query}`);
+await page.goto(`${base}/?${query}`);
 await page.waitForSelector('main canvas', { timeout: 15000 });
 const started = Date.now();
 for (const [i, at] of times.entries()) {

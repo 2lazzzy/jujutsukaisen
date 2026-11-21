@@ -1,0 +1,7 @@
+{
+  "name": "jujutsukaisen",
+  "compatibility_date": "2026-11-19",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "jujutsukaisen.2lazzzy.com", "custom_domain": true }],
+  "workers_dev": true
+}
