@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyHandGesture, mirroredTips, type Landmark } from "../src/hand.ts";
+import { classifyHandGesture, mirroredTips, SIGNS, type Landmark } from "../src/hand.ts";
+import { DOMAINS } from "../src/domains/index.ts";
+import { DOMAIN_COUNT } from "../src/input.ts";
 
 const point = (x: number, y: number, z = 0): Landmark => ({ x, y, z });
 
@@ -35,13 +37,21 @@ test("each hand sign is read from the raised fingers, with or without the thumb"
     assert.equal(classifyHandGesture(makeHand([...thumb, "index", "middle"])).sign, 1);
     assert.equal(classifyHandGesture(makeHand([...thumb, "index", "little"])).sign, 2);
     assert.equal(classifyHandGesture(makeHand([...thumb, "little"])).sign, 3);
+    assert.equal(classifyHandGesture(makeHand([...thumb, "index", "middle", "ring"])).sign, 4);
+    assert.equal(classifyHandGesture(makeHand([...thumb, "middle", "ring", "little"])).sign, 5);
   }
 });
 
-test("pointing, a fist, an open hand and three or four fingers are not signs", () => {
-  for (const raised of [[], ["index"], ["thumb"], ["index", "middle", "ring"], ["index", "middle", "ring", "little"], ["thumb", "index", "middle", "ring", "little"], ["middle"], ["ring", "little"]]) {
+test("pointing, a fist, an open hand and other finger sets are not signs", () => {
+  for (const raised of [[], ["index"], ["thumb"], ["index", "middle", "ring", "little"], ["thumb", "index", "middle", "ring", "little"], ["middle"], ["ring", "little"], ["index", "ring"], ["middle", "ring"]]) {
     assert.equal(classifyHandGesture(makeHand(raised)).sign, 0, raised.join("+") || "fist");
   }
+});
+
+test("the tracker's signs are the domains' signs, in the same order", () => {
+  assert.deepEqual(SIGNS, DOMAINS.map(domain => domain.fingers));
+  assert.equal(DOMAINS.length, DOMAIN_COUNT);
+  assert.equal(new Set(SIGNS.map(String)).size, SIGNS.length);
 });
 
 test("a sign keeps steering from the index fingertip when it is raised", () => {

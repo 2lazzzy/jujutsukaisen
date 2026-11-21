@@ -1,4 +1,4 @@
-import type { ParticlePoint } from '../seeds';
+import type { ParticlePoint } from '../seeds.ts';
 
 // 무량공처: a black sphere ringed with light, a slow galaxy around it, and light rushing past without end.
 // Materials: 1 the sphere's rim, 2 the disk of light, 3 galaxy arms, 4 rushing streaks, 5 still stars, 6 the flare.

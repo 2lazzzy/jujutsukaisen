@@ -7,14 +7,21 @@ import Swarm, { type CameraView } from './Swarm';
 import { createSound, type Sound } from './sound';
 import { ATTRACT_MS, CAST_MS, DOMAIN_COUNT, HOLD_MS, TITLE, coverPoint, domainController, preview, wander, type FieldInput } from './input';
 import { TITLE_FONT, TITLE_TEXT } from './domains/title';
+import { DOMAINS } from './domains';
 import type { HandPose } from './hand';
 import './style.css';
 
-const DOMAINS = [
-  { name: '무량공처', hanja: '無量空処', sign: '✌' },
-  { name: '복마어주자', hanja: '伏魔御廚子', sign: '🤘' },
-  { name: '감합암예정', hanja: '嵌合暗翳庭', sign: '🤙' },
-];
+// A hand seen from the back: thumb at the side, then index to little finger. Raised fingers are drawn tall.
+function SignIcon({fingers}: {fingers: readonly boolean[]}) {
+  return <svg className="sign" viewBox="0 0 22 22" aria-hidden="true">
+    <path d="M5.2 13.6 3 11.4" opacity=".45"/>
+    {fingers.map((up, i) => <path key={i} d={`M${7 + i * 3.4} ${up ? 3.2 + (i === 1 ? 0 : i === 3 ? 2.2 : .9) : 9.6}V13`} opacity={up ? 1 : .45}/>)}
+    <path d="M5.6 13.4h12.6v2.2a4 4 0 0 1-4 4h-4.4a4.2 4.2 0 0 1-4.2-4.2z" opacity=".45"/>
+  </svg>;
+}
+
+// ?cast=2 opens that domain as soon as the page is up (used by tools/shot.mjs).
+const autoCast = Number(new URLSearchParams(location.search).get('cast'));
 
 type Stage = {
   camera: React.RefObject<CameraView>;
@@ -39,6 +46,7 @@ function Field({camera, sound, onFigure, onCamera, toggleView, toggleSound}: Sta
   useEffect(() => {
     let disposed = false;
     const p = pointer.current;
+    if (autoCast) control.cast(autoCast, performance.now());
     async function enableCamera() {
       if (tracking.current || !navigator.mediaDevices?.getUserMedia) return;
       tracking.current = 'starting';
@@ -234,15 +242,15 @@ function App() {
   }, []);
 
   return <main aria-label="영역 입자 공간">
-    <p className="sr-only" id="instructions">화면을 누르고 카메라를 허용하면 손으로 움직입니다. 검지를 움직이면 입자가 손끝을 따라오고, 손바닥을 펼치면 고리로 모입니다. 손 모양을 반 초 유지하면 영역이 펼쳐집니다. 검지와 중지를 세우면 무량공처, 검지와 새끼손가락을 세우면 복마어주자, 새끼손가락만 세우면 감합암예정입니다. 주먹을 쥐면 영역이 풀립니다. 카메라 없이는 숫자키 1, 2, 3으로 펼치고 Escape로 풉니다. 화면을 길게 눌러도 펼쳐집니다.</p>
+    <p className="sr-only" id="instructions">화면을 누르고 카메라를 허용하면 손으로 움직입니다. 검지를 움직이면 입자가 손끝을 따라오고, 손바닥을 펼치면 고리로 모입니다. 손 모양을 반 초 유지하면 영역이 펼쳐집니다. 검지와 중지를 세우면 무량공처, 검지와 새끼손가락을 세우면 복마어주자, 새끼손가락만 세우면 감합암예정, 검지와 중지와 약지를 세우면 자폐원돈과, 검지만 접고 나머지 세 손가락을 세우면 진안상애입니다. 주먹을 쥐면 영역이 풀립니다. 영역 안에서 손을 움직이면 시점이 따라 움직입니다. 카메라 없이는 숫자키 1부터 5로 펼치고 Escape로 풉니다. 화면을 길게 눌러도 펼쳐집니다.</p>
     <Canvas dpr={[1, 1.75]} gl={{alpha: false, antialias: false, powerPreference: 'high-performance'}} aria-label="손 모양으로 펼치는 영역" aria-describedby="instructions" tabIndex={0} fallback={<span>WebGL 2를 지원하는 브라우저에서 열어 주세요.</span>}>
       <Field {...stage}/>
     </Canvas>
     <p className="caption" ref={caption} data-open="false" aria-live="polite"><span className="hanja"/><span className="name"/></p>
     <div className="chrome" ref={chrome}>
       <ul className="guide" aria-hidden="true">
-        {DOMAINS.map((domain, i) => <li key={domain.name}><span className="sign">{domain.sign}</span><kbd>{i + 1}</kbd>{domain.name}</li>)}
-        <li><span className="sign">✊</span><kbd>Esc</kbd>해제</li>
+        {DOMAINS.map((domain, i) => <li key={domain.name}><SignIcon fingers={domain.fingers}/><kbd>{i + 1}</kbd>{domain.name}</li>)}
+        <li><SignIcon fingers={[false, false, false, false]}/><kbd>Esc</kbd>해제</li>
       </ul>
       <div className="controls">
         <button type="button" ref={viewButton} hidden aria-pressed="true" aria-label="카메라 화면 보이기" title="카메라 화면 (V)" onClick={stage.toggleView}>

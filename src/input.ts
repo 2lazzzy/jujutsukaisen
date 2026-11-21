@@ -1,5 +1,5 @@
 export const TITLE = 1;
-export const DOMAIN_COUNT = 3;
+export const DOMAIN_COUNT = 5;
 export const HOLD_MS = 450;
 export const CAST_MS = 1250;
 export const FIST_MS = 350;

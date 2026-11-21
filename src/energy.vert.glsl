@@ -2,8 +2,9 @@ precision highp float;
 precision highp int;
 in vec3 position;
 uniform sampler2D uPos, uVel, uFigureMap, uPreviousMap;
-uniform vec2 uPointer, uDevice;
-uniform float uAspect, uRing, uPaletteMix, uPalette, uPreviousPalette;
+uniform vec2 uPointer, uDevice, uCamera;
+uniform float uAspect, uRing, uPaletteMix, uPalette, uPreviousPalette, uTime, uGain;
+const float TAU = 6.2831853;
 out vec2 vBrush;
 out vec3 vTint;
 out float vLight;
@@ -14,41 +15,27 @@ float hash(uint n) {
 }
 vec2 unit(vec2 a) { return a / max(.0001,length(a)); }
 
-// Colour and brightness of a settled grain: figure 1 is the title, 2 무량공처, 3 복마어주자, 4 감합암예정.
-vec4 pigment(float figure, float code, float grain) {
-  float m = floor(code + .001);
-  vec3 tint = vec3(.93,.90,1.);
-  float light = .50 + .45 * grain;
-  if (figure > 3.5) {
-    tint = vec3(.60,.70,.86); light = .34 + .30 * grain;
-    if (m == 2.) { tint = vec3(.24,.42,.86); light = .30 + .60 * grain * grain; }
-    if (m == 3.) { tint = vec3(.92,.95,1.); light = .50 + .40 * grain; }
-    if (m == 4.) { tint = vec3(.34,.36,.78); light = .30 + .30 * grain; }
-    if (m == 5.) { tint = vec3(.24,.34,.82); light = .16 + .50 * grain * grain * grain; }
-    if (m == 6.) { tint = mix(vec3(.26,.46,.95), vec3(.75,.88,1.), grain * grain); light = .36 + .40 * grain; }
-    if (m == 7.) { tint = vec3(.92,.95,1.); light = .50 + .35 * grain; }
-    if (m >= 8.) { tint = vec3(.75,.95,1.); light = 1.3; }
-  } else if (figure > 2.5) {
-    tint = vec3(.80,.10,.07); light = .34 + .34 * grain;
-    if (m == 2.) { tint = vec3(1.,.90,.76); light = .50 + .42 * grain; }
-    if (m == 3.) { tint = vec3(.95,.10,.07); light = .22 + .30 * grain; }
-    if (m == 4.) { tint = vec3(1.,.93,.90); light = 1.; }
-    if (m == 5.) { tint = vec3(1.,.26,.12); light = .30 + .95 * grain * grain * grain; }
-    if (m == 6.) { tint = vec3(1.,.15,.07); light = .20 + .25 * grain; }
-  } else if (figure > 1.5) {
-    tint = vec3(1.); light = 1.05 + .45 * grain;
-    if (m == 2.) { tint = mix(vec3(.50,.72,1.), vec3(1.), grain); light = .50 + .55 * grain; }
-    if (m == 3.) { tint = mix(vec3(.32,.42,1.), vec3(.80,.60,1.), grain); light = .28 + .60 * grain * grain; }
-    if (m == 4.) { tint = vec3(.85,.95,1.); light = .25 + .95 * grain * grain; }
-    if (m == 5.) { tint = vec3(.90,.94,1.); light = .15 + .75 * grain * grain * grain; }
-    if (m == 6.) { tint = vec3(.80,.90,1.); light = .55; }
-  }
-  return vec4(tint, light);
+// #domains
+
+// Colour and brightness of a settled grain: figure 1 is the title, 2 and up the domains. p is in design units.
+vec4 pigment(float figure, float code, float grain, vec3 p) {
+  float material = floor(code + .001), extra = fract(code + .001);
+  if (figure < 1.5) return vec4(.93, .90, 1., .50 + .45 * grain);
+  if (figure < 2.5) return voidLook(material, extra, grain, p);
+  if (figure < 3.5) return shrineLook(material, extra, grain, p);
+  if (figure < 4.5) return gardenLook(material, extra, grain, p);
+  if (figure < 5.5) return perfectionLook(material, extra, grain, p);
+  return loveLook(material, extra, grain, p);
 }
-// Rushing light, embers and wisps keep pointing along their motion instead of settling into still grains.
+// Grains that keep pointing along their motion instead of settling into still specks.
 float streaks(float figure, float code) {
-  float m = floor(code + .001);
-  return (figure > 1.5 && figure < 2.5 && m == 4.) || (figure > 2.5 && m == 5.) ? 1. : 0.;
+  float material = floor(code + .001);
+  if (figure < 1.5) return 0.;
+  if (figure < 2.5) return voidStreak(material);
+  if (figure < 3.5) return shrineStreak(material);
+  if (figure < 4.5) return gardenStreak(material);
+  if (figure < 5.5) return perfectionStreak(material);
+  return loveStreak(material);
 }
 
 void main() {
@@ -70,11 +57,12 @@ void main() {
   float still = settled;
   if (settled > .001) {
     float code = texelFetch(uFigureMap,uv,0).w;
-    vec4 color = pigment(uPalette,code,c);
+    vec3 design = p / view.y;
+    vec4 color = pigment(uPalette,code,c,design);
     float streak = streaks(uPalette,code);
     if (uPaletteMix < 1.) {
       float before = texelFetch(uPreviousMap,uv,0).w;
-      color = mix(pigment(uPreviousPalette,before,c),color,uPaletteMix);
+      color = mix(pigment(uPreviousPalette,before,c,design),color,uPaletteMix);
       streak = mix(streaks(uPreviousPalette,before),streak,uPaletteMix);
     }
     vTint = mix(vTint,color.rgb,settled);
@@ -88,18 +76,22 @@ void main() {
   vec2 ringDir = unit(radial + tangent * (.07 + .12 * b));
   vec2 dir = unit(mix(streamDir, ringDir, uRing));
   dir = unit(mix(dir, vec2(cos(a*6.283), sin(a*6.283)), still));
-  float perspective = 3.5 / max(.4, 3.5 - p.z);
-  vec2 pos = p.xy * perspective / view;
+  // The eye sits 3.5 design units in front of the screen plane and moves with the hand.
+  float perspective = 3.5 * view.y / max(.4 * view.y, 3.5 * view.y - p.z);
+  vec2 pos = (p.xy * perspective + uCamera * (1. - perspective)) / view;
+  // Depth of field: what comes close to the eye grows large and soft, what is far away thins out.
+  float close = smoothstep(1.25, 3.4, perspective);
+  float soften = 1. + 2.6 * close;
   float glint = pow(b, 5.);
   float lengthWorld = (.004 + .016 * c + .023 * glint) * mix(1.,1.28,inFormation);
   lengthWorld *= mix(1.,.25 + .17*c,still);
   float pixels = min(uDevice.x,uDevice.y);
-  float halfLength = max(.98, lengthWorld * .25 * pixels * perspective);
+  float halfLength = max(.98, lengthWorld * .25 * pixels * perspective) * soften;
   float halfWidth = (.49 + .39*c + .70*glint) * clamp(pixels/820.,.78,1.8);
-  halfWidth *= mix(1., 1.18, still);
+  halfWidth *= mix(1., 1.18, still) * soften * clamp(.45 + .55 * perspective, .55, 1.);
   vec2 extent = dir*position.x*halfLength + vec2(-dir.y,dir.x)*position.y*halfWidth*1.9;
   gl_Position = vec4(pos + 2.*extent/uDevice, 0., 1.);
   vBrush = position.xy;
   vLight *= 1. - smoothstep(.98,1.06,abs(pos.x));
-  vLight *= motion.w * .20;
+  vLight *= motion.w * .20 * uGain / pow(soften, 1.5);
 }

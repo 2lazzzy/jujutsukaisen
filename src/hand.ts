@@ -7,7 +7,7 @@ export type HandPose = {
   gesture: "stream" | "open" | "fist";
   tips: SteeringPoint[];
   count: number;
-  /** 0 none, 1 index and middle raised, 2 index and little finger, 3 little finger alone. */
+  /** 0 none, otherwise the number of the domain whose fingers are raised (src/domains/index.ts). */
   sign: number;
 };
 
@@ -22,6 +22,15 @@ type HandResult = {
 const WASM_PATH = "/vision/wasm";
 const MODEL_PATH = "/hand_landmarker.task";
 const TIP_INDICES = [4, 8, 12, 16, 20] as const;
+// Index, middle, ring and little finger for each domain's sign, in the order of src/domains/index.ts.
+// Kept here as plain data so the tracker does not pull the domains' samplers into its bundle.
+export const SIGNS: readonly (readonly boolean[])[] = [
+  [true, true, false, false],
+  [true, false, false, true],
+  [false, false, false, true],
+  [true, true, true, false],
+  [false, true, true, true],
+];
 
 const distance3 = (a: Landmark, b: Landmark) => Math.hypot(a.x - b.x, a.y - b.y, (a.z ?? 0) - (b.z ?? 0));
 const distance2 = (a: Landmark, b: Landmark, aspect = 1) => Math.hypot((a.x - b.x) * aspect, a.y - b.y);
@@ -72,8 +81,8 @@ export function classifyHandGesture(hand: Landmark[], projected = hand, aspect =
   const gesture: HandPose["gesture"] = count >= 4 ? "open" : count === 0 ? "fist" : "stream";
   const lead = extended[1] ? 8 : TIP_INDICES.find((_, i) => extended[i]) ?? 8;
   // The thumb is the least reliable finger, so no sign depends on it.
-  const [, index, middle, ring, little] = extended;
-  const sign = ring ? 0 : index && middle && !little ? 1 : index && little && !middle ? 2 : little && !index && !middle ? 3 : 0;
+  const raised = extended.slice(1);
+  const sign = SIGNS.findIndex(fingers => fingers.every((up, i) => up === raised[i])) + 1;
   return { openness: count / extended.length, gesture, lead, count, sign };
 }
 

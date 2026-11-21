@@ -2,19 +2,20 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { TITLE, WAVE_DELAY, WAVE_SPEED, type FieldInput } from './input';
-import { createSeeds, random, sampleFigure, PARTICLE_COUNT } from './seeds';
+import { createSeeds, random, sampleFigure, GRAIN_GAIN, PARTICLE_COUNT } from './seeds';
 import { createSimulation, seedTexture } from './simulation';
 import { createTitleFigure } from './domains/title';
-import { voidPoint } from './domains/void';
-import { shrinePoint } from './domains/shrine';
-import { gardenPoint } from './domains/garden';
+import { DOMAINS } from './domains';
 import { FingerTrail } from './trail';
-import evolve from './field.glsl?raw';
-import vertex from './energy.vert.glsl?raw';
-import fragment from './energy.frag.glsl?raw';
-import backdrop from './backdrop.frag.glsl?raw';
+import { backdropShader, fieldShader, grainFragment, grainVertex } from './shaders';
 
 export type CameraView = { video: HTMLVideoElement | null; show: boolean };
+
+// ?cam=0.3,-0.1 pins the eye there (design units), for comparing two viewpoints in screenshots.
+const pinnedEye = (() => {
+  const [x, y] = (new URLSearchParams(location.search).get('cam') ?? '').split(',').map(Number);
+  return Number.isFinite(x) && Number.isFinite(y) ? new THREE.Vector2(x, y) : null;
+})();
 
 const backdropVertex = /* glsl */ `
   precision highp float;
@@ -32,19 +33,17 @@ export default function Swarm({input, camera}: {input: React.RefObject<FieldInpu
   const reduced = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)'), []);
   const field = useMemo(() => {
     const seed = createSeeds();
-    const sim = createSimulation(gl, evolve, seed.position, seed.velocity);
-    // Figure 1 is the title; 2, 3 and 4 are the domains.
-    const figures = [
-      seedTexture(createTitleFigure(random(0xdec25))),
-      seedTexture(sampleFigure(voidPoint, 0xec11b5e)),
-      seedTexture(sampleFigure(shrinePoint, 0x3a9da1a)),
-      seedTexture(sampleFigure(gardenPoint, 0xc0221d0)),
-    ];
+    const sim = createSimulation(gl, fieldShader, seed.position, seed.velocity);
+    // Figure 1 is the title; 2 and up are the domains. A domain's grains are placed the first time it is needed.
+    const figures: (THREE.DataTexture | null)[] = [seedTexture(createTitleFigure(random(0xdec25))), ...DOMAINS.map(() => null)];
+    const figure = (index: number) => figures[index] ??= seedTexture(sampleFigure(DOMAINS[index - 1].point, DOMAINS[index - 1].seed));
     const u = sim.uniforms;
     const trail = new FingerTrail();
     const fingers = Array.from({length:5}, () => new THREE.Vector4());
     u.uFigureMap.value = figures[0];
     u.uPreviousMap = {value: figures[0]};
+    u.uCamera = {value: new THREE.Vector2()};
+    u.uGain = {value: GRAIN_GAIN};
     u.uPalette = {value: TITLE};
     u.uPreviousPalette = {value: TITLE};
     u.uPaletteMix = {value: 1};
@@ -56,7 +55,7 @@ export default function Swarm({input, camera}: {input: React.RefObject<FieldInpu
     geom.setIndex([0,1,2, 0,2,3]);
     geom.instanceCount = PARTICLE_COUNT;
     const material = new THREE.RawShaderMaterial({
-      vertexShader:vertex, fragmentShader:fragment, glslVersion:THREE.GLSL3,
+      vertexShader:grainVertex, fragmentShader:grainFragment, glslVersion:THREE.GLSL3,
       uniforms:{ ...u, uPos:{value:sim.positions()}, uVel:{value:sim.velocities()}, uDevice:{value:new THREE.Vector2()} },
       blending:THREE.AdditiveBlending, depthTest:false, depthWrite:false, transparent:true, toneMapped:false,
     });
@@ -66,18 +65,27 @@ export default function Swarm({input, camera}: {input: React.RefObject<FieldInpu
     const skyGeom = new THREE.BufferGeometry();
     skyGeom.setAttribute('position', new THREE.Float32BufferAttribute([-1,-1,0, 3,-1,0, -1,3,0], 3));
     const sky = new THREE.RawShaderMaterial({
-      vertexShader:backdropVertex, fragmentShader:backdrop, glslVersion:THREE.GLSL3,
+      vertexShader:backdropVertex, fragmentShader:backdropShader, glslVersion:THREE.GLSL3,
       uniforms:{
-        uVideo:{value:blank as THREE.Texture}, uOrigin:u.uOrigin, uPointer:u.uPointer, uAspect:u.uAspect, uTime:u.uTime,
+        uVideo:{value:blank as THREE.Texture}, uOrigin:u.uOrigin, uPointer:u.uPointer, uAspect:u.uAspect, uTime:u.uTime, uCamera:u.uCamera,
         uDomain:{value:1}, uMix:{value:0}, uWave:{value:0}, uFlash:{value:0}, uDim:{value:0}, uVideoOn:{value:0}, uVideoAspect:{value:4/3},
       },
       depthTest:false, depthWrite:false, toneMapped:false,
     });
-    return {sim,figures,geom,material,trail,fingers,blank,skyGeom,sky,videoTexture:null as THREE.VideoTexture | null};
+    return {sim,figures,figure,geom,material,trail,fingers,blank,skyGeom,sky,videoTexture:null as THREE.VideoTexture | null};
   }, [gl]);
+  // Place the domains' grains one at a time while nothing is happening, so the first cast does not stall.
+  useEffect(() => {
+    let next = 1;
+    const timer = setInterval(() => {
+      if (next > DOMAINS.length) return clearInterval(timer);
+      field.figure(next++);
+    }, 350);
+    return () => clearInterval(timer);
+  }, [field]);
   useEffect(() => () => {
     field.sim.dispose();
-    field.figures.forEach(map => map.dispose());
+    field.figures.forEach(map => map?.dispose());
     field.geom.dispose();
     field.material.dispose();
     field.blank.dispose();
@@ -124,7 +132,7 @@ export default function Swarm({input, camera}: {input: React.RefObject<FieldInpu
       if (figure > 0) {
         u.uPreviousMap.value = u.uFigureMap.value;
         u.uPreviousPalette.value = u.uPalette.value;
-        u.uFigureMap.value = field.figures[figure - 1];
+        u.uFigureMap.value = field.figure(figure - 1);
         u.uPalette.value = figure;
         u.uPaletteMix.value = 0;
         u.uBuild.value = 0;
@@ -138,6 +146,12 @@ export default function Swarm({input, camera}: {input: React.RefObject<FieldInpu
       s.figure = figure;
     }
     u.uFigure.value = figure;
+    // Inside a domain the eye leans toward the hand and never quite rests, so near and far slide apart.
+    const eye = u.uCamera.value as THREE.Vector2;
+    const lean = figure > TITLE ? 1 : 0;
+    const eyeX = pinnedEye ? pinnedEye.x * halfHeight : lean * ((pointer.x*2-1)*halfWidth*.45 + .10*Math.sin(s.time*.37));
+    const eyeY = pinnedEye ? pinnedEye.y * halfHeight : lean * ((1-pointer.y*2)*halfHeight*.30 + .05*Math.sin(s.time*.29 + 1));
+    eye.set(THREE.MathUtils.damp(eye.x, eyeX, 3, dt), THREE.MathUtils.damp(eye.y, eyeY, 3, dt));
     u.uPaletteMix.value = Math.min(1, u.uPaletteMix.value + dt * 2.8);
     const open = figure > TITLE;
     const steps = Math.min(5,Math.ceil(dt/(1/55)));

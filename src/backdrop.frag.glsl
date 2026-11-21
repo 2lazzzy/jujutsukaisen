@@ -1,11 +1,30 @@
 precision highp float;
 in vec2 vPoint;
 uniform sampler2D uVideo;
-uniform vec2 uOrigin, uPointer;
+uniform vec2 uOrigin, uPointer, uCamera;
 uniform float uAspect, uTime, uDomain, uMix, uWave, uFlash, uDim, uVideoOn, uVideoAspect;
 out vec4 outColor;
 
 const float TAU = 6.2831853;
+
+// ---- shared with every domain's sky chunk (src/domains/README.md) ----
+float skyHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float skyNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(skyHash(i), skyHash(i + vec2(1., 0.)), f.x), mix(skyHash(i + vec2(0., 1.)), skyHash(i + vec2(1., 1.)), f.x), f.y);
+}
+float skyFbm(vec2 p) {
+  float sum = 0., weight = .5;
+  for (int octave = 0; octave < 5; octave++) { sum += weight * skyNoise(p); p = p * 2.03 + 17.3; weight *= .5; }
+  return sum;
+}
+// The point of a flat layer at depth z (design units, negative is farther) that lies under this pixel.
+vec2 skyLayer(vec2 d, vec2 cam, float z) {
+  float k = 3.5 / max(.4, 3.5 - z);
+  return (d - cam * (1. - k)) / k;
+}
+// #domains
 
 void main() {
   vec2 view = vec2(max(1., uAspect), max(1., 1./uAspect));
@@ -25,35 +44,14 @@ void main() {
   }
   here *= 1. - .62 * uDim;
 
-  // The domain's own sky.
+  // The domain's own sky, seen from an eye that moves with the hand.
   vec3 there, rim;
-  if (uDomain < 1.5) {
-    // 무량공처: blue bloom around a sphere that lets no light out.
-    vec2 c = d - vec2(0., .06);
-    float r = length(c);
-    there = vec3(.010,.014,.045);
-    there += vec3(.10,.14,.42) * exp(-r * 1.3) * .55;
-    there += vec3(.42,.30,.75) * exp(-r * r * .9) * .12;
-    there += vec3(.75,.85,1.) * exp(-max(0., r - .40) * 9.) * .55;
-    there += vec3(.70,.82,1.) * exp(-abs(c.y) * 70.) * exp(-abs(c.x) * 1.1) * .5;
-    there *= .03 + .97 * smoothstep(.385, .405, r);
-    rim = vec3(.75,.88,1.);
-  } else if (uDomain < 2.5) {
-    // 복마어주자: a red dusk over a pool of blood.
-    float below = clamp((-.42 - d.y) / .58, 0., 1.);
-    vec3 sky = mix(vec3(.20,.012,.016), vec3(.02,0.,.004), smoothstep(-.42, .9, d.y));
-    sky += vec3(.50,.05,.03) * exp(-length((d - vec2(0., -.05)) * vec2(.9, 1.6)) * 2.2) * .30;
-    there = d.y > -.42 ? sky : mix(vec3(.16,.008,.012), vec3(.03,0.,.004), below);
-    rim = vec3(1.,.30,.22);
-  } else {
-    // 감합암예정: almost nothing but shadow, a little lighter where the ribs lead.
-    vec2 hand = (uPointer - .5) * vec2(2., -2.) * view;
-    vec2 end = world - hand * .5;
-    there = vec3(.004,.008,.024);
-    there += vec3(.05,.09,.26) * exp(-length(end / view.y) * 2.0) * .5;
-    there += vec3(.012,.03,.10) * clamp(-end.y / (.7 * view.y), 0., 1.);
-    rim = vec3(.45,.62,1.);
-  }
+  vec2 cam = uCamera / view.y;
+  if (uDomain < 1.5) there = voidSky(d, cam, rim);
+  else if (uDomain < 2.5) there = shrineSky(d, cam, rim);
+  else if (uDomain < 3.5) there = gardenSky(d, cam, rim);
+  else if (uDomain < 4.5) there = perfectionSky(d, cam, rim);
+  else there = loveSky(d, cam, rim);
   there *= 1. - .22 * dot(vPoint,vPoint);
 
   float reach = length(world - uOrigin);

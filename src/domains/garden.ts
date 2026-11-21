@@ -1,4 +1,4 @@
-import type { ParticlePoint } from '../seeds';
+import type { ParticlePoint } from '../seeds.ts';
 
 // 감합암예정: a sea of shadow under a ceiling of ribs, with shikigami rising out of it:
 // the two divine dogs, the great serpent, and a ring of rabbits.

@@ -1,6 +1,19 @@
-export const FIELD_WIDTH = 400;
-export const FIELD_HEIGHT = 250;
+// 360,000 grains on a desktop, 160,000 on a phone or tablet. ?n=250000 overrides it.
+function fieldSize(): [number, number] {
+  if (typeof location !== 'undefined') {
+    const asked = Number(new URLSearchParams(location.search).get('n'));
+    if (asked >= 10_000 && asked <= 1_000_000) {
+      const side = Math.round(Math.sqrt(asked));
+      return [side, side];
+    }
+  }
+  const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+  return touch ? [400, 400] : [600, 600];
+}
+export const [FIELD_WIDTH, FIELD_HEIGHT] = fieldSize();
 export const PARTICLE_COUNT = FIELD_WIDTH * FIELD_HEIGHT;
+// Brightness of one grain, so that more grains draw finer detail instead of a brighter blur.
+export const GRAIN_GAIN = (100_000 / PARTICLE_COUNT) ** .6;
 
 export type ParticlePoint = readonly [number, number, number, number];
 

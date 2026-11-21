@@ -1,4 +1,4 @@
-import { random, type ParticlePoint } from '../seeds';
+import { random, type ParticlePoint } from '../seeds.ts';
 
 // 복마어주자: a horned shrine with a mouth full of teeth, standing on skulls in a pool of blood,
 // while cuts keep crossing the air.

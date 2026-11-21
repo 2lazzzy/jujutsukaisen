@@ -1,4 +1,4 @@
-import { PARTICLE_COUNT } from '../seeds';
+import { PARTICLE_COUNT } from '../seeds.ts';
 
 export const TITLE_TEXT = '領域展開';
 export const TITLE_FONT = '"Yuji Syuku", "Hiragino Mincho ProN", "Noto Serif CJK JP", "Nanum Myeongjo", serif';
