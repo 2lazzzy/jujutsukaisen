@@ -22,7 +22,7 @@ canvas { display: block; }
   color: #dfe3f5; font-size: 13px; font-weight: 500; line-height: 1; pointer-events: none;
 }
 .guide li { display: flex; align-items: center; gap: 8px; opacity: .78; }
-.guide .sign { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.guide .sign { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .guide kbd {
   min-width: 14px; padding: 3px 5px; border: 1px solid #ffffff38; border-radius: 5px;
   font: 600 10.5px/1 'Pretendard Variable', system-ui, sans-serif; text-align: center; color: #c9cfe8;
