@@ -2,8 +2,8 @@ import { random, type ParticlePoint } from '../seeds.ts';
 
 // 감합암예정: a gymnasium drawn as glowing red wire, seen from one end. In the middle of it hangs a blue mass,
 // an upside-down jellyfish whose tendrils sprawl over the ceiling toward the viewer; a cyan tentacle sweeps in
-// from the left and flicks up before the mass; a small dark figure crouches in front of the mass; a huge shaggy
-// shikigami stands in the right foreground with its back to us, jaws open toward the mass, one clawed arm reaching in.
+// from the left and flicks up before the mass. (The crouching figure and the shikigami in the foreground were taken
+// out on 2026-11-22; their materials 10 to 13 and samplers are kept but no grain uses them.)
 //
 // Depths (k is how large a thing appears: 1 on the screen plane, 0.2 at the far wall, 2 right before the eye):
 //   the room runs from k = 0.2 to k = 2.7; the mass and the figure hang at k = 0.39; the tendrils start there
@@ -405,16 +405,14 @@ export function gardenPoint(next: () => number, slot: number): ParticlePoint {
   if (slot < .090) return onWire(floorWires, next, 1);
   if (slot < .140) return onWire(courtWires, next, 2);
   if (slot < .240) return onWire(latticeWires, next, 3);
-  if (slot < .675) return tendrilPoint(next);
-  if (slot < .795) return massPoint(next);
-  if (slot < .845) {
+  if (slot < .735) return tendrilPoint(next);
+  if (slot < .855) return massPoint(next);
+  if (slot < .905) {
     // The tentacle: skin, the sheen along its top, and a wide soft glow around it.
     const kind = next();
     return [next(), next() * TAU, next(), kind < .22 ? 9.5 : kind < .42 ? 9.75 : 9];
   }
-  if (slot < .930) return beastPoint(next);
-  if (slot < .938) return figurePoint(next);
-  if (slot < .970) {
+  if (slot < .962) {
     // Pools of shadow (0 to 3) and the streams that creep from them along the floor toward the mass (4 to 6).
     const pick = next();
     return [(next() * 2 - 1) * Math.PI, next(), pick < .40 ? 0 : pick < .52 ? 1 : pick < .64 ? 2 : pick < .76 ? 3 : pick < .84 ? 4 : pick < .92 ? 5 : 6, 14];

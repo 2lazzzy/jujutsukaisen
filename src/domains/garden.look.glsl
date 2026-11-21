@@ -250,7 +250,7 @@ vec4 gardenLook(float material, float extra, float grain, vec3 p) {
   vec2 cam = uCamera / lens;
   float k = 3.5 / max(.4, 3.5 - p.z);
   vec2 seen = p.xy * k + cam * (1. - k);
-  if ((material < 9.5 || material > 12.5) && k < 1.70) {
+  if (false) {
     // Behind the beast: follow the line of sight to the beast's depth (k = 1.85) and ask whether it is inside.
     // The box is the beast's real extent; gardenBeast skips rows of fur that are far away on its own.
     vec2 b = gardenBeastSpot(seen, cam);
@@ -267,8 +267,8 @@ vec4 gardenLook(float material, float extra, float grain, vec3 p) {
       vec2 m = ((seen - cam * (1. - .3889)) / .3889 - vec2(0., .22 + bob)) / mix(.90, 1.12, wide);
       light *= 1. - .9 * gardenMass(m, shade);
     }
-    if (p.z < -4.6) {
-      // Behind the crouching figure (k = 0.432 there).
+    if (false) {
+      // Behind the crouching figure (removed) (k = 0.432 there).
       vec2 f = ((seen - cam * (1. - .4321)) / .4321 - vec2(.08, -1.05)) / (mix(.90, 1.12, wide) * 1.15);
       if (abs(f.x) < .22 && f.y > -.03 && f.y < .43) light *= smoothstep(-.004, .006, gardenFigure(f));
     }

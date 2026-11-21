@@ -294,7 +294,7 @@ vec3 gardenSky(vec2 d, vec2 cam, out vec3 rim) {
 
   // The crouching figure in front of the mass: a small dark shape.
   vec2 fig = (skyLayer(d, cam, -4.6) - vec2(.08, -1.05)) / (ms * 1.15);
-  if (abs(fig.x) < .22 && fig.y > -.03 && fig.y < .43) there = mix(there, vec3(.006, .009, .05), 1. - smoothstep(-.006, .008, gardenFigure(fig)));
+  if (false) there = mix(there, vec3(.006, .009, .05), 1. - smoothstep(-.006, .008, gardenFigure(fig)));
 
   // The tentacle's body under its grains: teal below, bright cyan along its upper side. Its depth changes along
   // it, so look for the place on its sweep that this pixel's column meets, a few steps at a time; the curl at its
@@ -344,7 +344,7 @@ vec3 gardenSky(vec2 d, vec2 cam, out vec3 rim) {
   // and to the left, catches every edge that faces it: its outline, the edge of every lock of fur that lies over
   // the row below it, and its jaws. Its teeth are pale.
   vec2 b = gardenBeastSpot(d, cam);
-  if (b.x > -.85 && b.y < 1.15 && b.y > -1.5) {
+  if (false) {
     float edge = min(gardenBeastBody(b), gardenClaws(b)), lockEdge = 9., lockLit = 9.;
     for (int r = 0; r < 5; r++) {
       float dr = gardenRow(b, r);
