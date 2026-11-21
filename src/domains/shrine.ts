@@ -560,8 +560,8 @@ function shrinePart(next: Next): Spot {
   if (part < .771) return sideWall(next);
   if (part < .870) return maw(next);
   if (part < .916) return sideMouth(next);
-  if (part < .991) return mound(next);
-  return figure(next);
+  // The small figure in the maw (material 8) was taken out on 2026-11-22; its grains go to the mound.
+  return mound(next);
 }
 
 // ---- the lake, the air ----
