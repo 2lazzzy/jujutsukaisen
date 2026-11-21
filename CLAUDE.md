@@ -20,7 +20,7 @@
 ## 규칙
 
 - 원작의 그림, 영상, 음원, 성우 음성은 넣지 않는다. 참고 이미지는 구도와 느낌만 보고 코드로 그리며, 효과음은 합성한다.
-- 영역전개 외침 `public/voice/<key>.mp3`: void, shrine, garden, perfection은 차현 님 성대모사 쇼츠(zfnHbTu0_x8)에서 사용자가 허락받아 잘라 쓴 것(2026-11-22), love(유타)만 `tools/chants.mjs`(ElevenLabs eleven_v3, 쓰는 만큼 요금)로 만든 것이다. 원작 애니 클립의 성우 음성은 쓰지 않는다. 키는 `../lazy-publish/lazypublish/.env`의 `ELEVENLABS_API_KEY`를 환경변수로만 넘긴다. 영역 이름은 가나로 써야 바르게 읽고, 고른 뒤 Whisper로 받아써서 발음을 확인한다.
+- 영역전개 외침 `public/voice/<key>.mp3`: void, shrine, garden, perfection은 차현 님 성대모사 쇼츠(zfnHbTu0_x8)에서 사용자가 허락받아 잘라 쓴 것(2026-11-22), love(유타)만 `tools/chants.mjs`(ElevenLabs eleven_v3, 쓰는 만큼 요금)로 만든 것이다. 원작 애니 클립의 성우 음성은 쓰지 않는다. 쇼츠 음성은 Demucs(htdemucs_ft, `--two-stems vocals`)로 배경음을 걷어 내고 `afftdn`, `agate`로 남은 잡음을 줄인 뒤 잘랐다(void 0.9~4.95초, shrine 11.2~14.6, garden 19.1~24.75, perfection 24.75~29.05). 키는 `../lazy-publish/lazypublish/.env`의 `ELEVENLABS_API_KEY`를 환경변수로만 넘긴다. 영역 이름은 가나로 써야 바르게 읽고, 고른 뒤 Whisper로 받아써서 발음을 확인한다.
 - GLSL 전역 이름은 영역 키로 시작하고, 예약어(`flat`, `sample`, `input`, `output`, `filter`)를 이름으로 쓰지 않는다.
 - `src` 안의 TypeScript 가운데 테스트가 불러오는 파일(`domains/*.ts`, `seeds.ts`, `input.ts`, `hand.ts`)은 상대 경로에 `.ts`를 붙인다. Node가 확장자 없이는 못 찾는다.
 - 확인: `pnpm test`, `pnpm build`, `node tools/shot.mjs --cast <번호> --at 6.5 --out <파일>`로 찍어서 본다. 시점 차이는 `--cam -0.6,0`과 `--cam 0.6,0.15`, 휴대폰은 `--size 420x860`, 카메라 배경은 `--query mockcam`.
