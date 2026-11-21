@@ -28,7 +28,8 @@
 
 - 손 추적: MediaPipe Hand Landmarker (`public/hand_landmarker.task`, `src/hand.ts`)
 - 입자 36만 개(휴대폰 16만 개): WebGL 2, GLSL 셰이더로 매 프레임 위치와 속도 계산 (`src/field.glsl`, `src/simulation.ts`)
-- 영역 그림: 영역마다 입자 10만 개의 목표 좌표를 코드로 생성 (`src/domains`)
+- 영역 그림: 영역마다 좌표 생성기와 셰이더 조각 세 개 (`src/domains`, 규약은 `src/domains/README.md`)
+- 2.5D: 손을 따라 움직이는 시점, 깊이에 따른 원근과 초점 흐림
 - 화면: React, TypeScript, Three.js, React Three Fiber
 - 소리: Web Audio로 합성 (`src/sound.ts`), 음원 파일 없음
 
