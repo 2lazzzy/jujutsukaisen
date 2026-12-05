@@ -42,3 +42,10 @@ canvas { display: block; }
   .caption { bottom: max(132px, env(safe-area-inset-bottom) + 120px); }
 }
 @media (prefers-reduced-motion: reduce) { .caption, .chrome { transition: none; } }
+
+/* The caster behind the title: screen blending keeps the white brush strokes white and lifts only the dark. */
+.portrait { position: fixed; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .45s; }
+.portrait[data-on="true"] { opacity: .42; transition: opacity .3s; }
+.portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); }
+.portrait img[data-on="true"] { opacity: 1; transform: scale(1.1); transition: transform 1.6s cubic-bezier(.2, .6, .3, 1); }
+@media (prefers-reduced-motion: reduce) { .portrait, .portrait img { transition: none !important; transform: none !important; } }

@@ -83,11 +83,14 @@ export function wander(t: number): FieldInput {
   return { x: .5 + .34 * Math.sin(t * .84 + .42), y: .5 + .19 * Math.sin(t * 1.38), gesture: 'stream', tips: undefined, figure: 0, openness: .45, strength: 0 };
 }
 
+/** Which domain (1 and up) the demonstration casts in its loop at `t`. */
+export const previewDomain = (t: number) => Math.floor(t / PREVIEW_LOOP) % DOMAIN_COUNT + 1;
+
 /** The demonstration: the wandering stream, an open ring, then each domain in turn. `t` counts from its start. */
 export function preview(t: number): FieldInput {
   const phase = t % PREVIEW_LOOP;
   if (phase < 2.2 || phase >= 11.2) return wander(t);
-  const domain = Math.floor(t / PREVIEW_LOOP) % DOMAIN_COUNT + 1;
+  const domain = previewDomain(t);
   return {
     x: .5 + .045 * Math.sin(t * .64),
     y: .5 + .030 * Math.sin(t * .73 + .4),

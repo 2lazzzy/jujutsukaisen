@@ -5,7 +5,7 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '@fontsource/yuji-syuku/japanese-400.css';
 import Swarm, { type CameraView } from './Swarm';
 import { createSound, type Sound } from './sound';
-import { ATTRACT_MS, CAST_MS, DOMAIN_COUNT, HOLD_MS, TITLE, coverPoint, domainController, preview, wander, type FieldInput } from './input';
+import { ATTRACT_MS, CAST_MS, DOMAIN_COUNT, HOLD_MS, TITLE, coverPoint, domainController, preview, previewDomain, wander, type FieldInput } from './input';
 import { TITLE_FONT, TITLE_TEXT } from './domains/title';
 import { DOMAINS } from './domains';
 import type { HandPose } from './hand';
@@ -153,7 +153,7 @@ function Field({camera, sound, onFigure, onCamera, toggleView, toggleSound}: Sta
       control.cast(control.domain % DOMAIN_COUNT + 1, now);
     }
     const touching = p.down || now - p.used < 6500;
-    let figure = control.figure(now), live = true;
+    let figure = control.figure(now), live = true, domain = control.domain;
     if (pose) {
       const view = camera.current, video = view.video;
       // With the camera on screen, the grains must sit on the fingers as they appear in the picture.
@@ -173,12 +173,13 @@ function Field({camera, sound, onFigure, onCamera, toggleView, toggleSound}: Sta
       if (idle.current.began < 0) idle.current.began = clock.elapsedTime;
       Object.assign(input.current, preview(clock.elapsedTime - idle.current.began));
       figure = input.current.figure;
+      domain = previewDomain(clock.elapsedTime - idle.current.began);
       live = false;
     }
     if (pose || touching || control.domain) idle.current.lastLive = now;
     if (figure !== shown.current) {
       shown.current = figure;
-      onFigure(figure, live, control.domain);
+      onFigure(figure, live, domain);
     }
   }, -2);
   return <Swarm input={input} camera={camera}/>;
@@ -188,6 +189,7 @@ function App() {
   const camera = useRef<CameraView>({video: null, show: true});
   const sound = useMemo(() => createSound(), []);
   const caption = useRef<HTMLParagraphElement>(null);
+  const portrait = useRef<HTMLDivElement>(null);
   const viewButton = useRef<HTMLButtonElement>(null);
   const soundButton = useRef<HTMLButtonElement>(null);
   const stage = useMemo<Stage>(() => ({
@@ -202,6 +204,13 @@ function App() {
         el.dataset.open = String(!!domain);
       }
       document.documentElement.dataset.domain = String(Math.max(0, figure - TITLE));
+      // While 領域展開 is written, the caster shows faintly behind it.
+      const caster = portrait.current;
+      if (caster) {
+        const shown = figure === TITLE && DOMAINS[cast - 1];
+        if (shown) caster.querySelectorAll('img').forEach(img => { img.dataset.on = String(img.dataset.key === shown.key); });
+        caster.dataset.on = String(!!shown);
+      }
       if (!live) return;
       // Only the spoken chant: the synthesised transition effects were taken out on 2026-11-22.
       if (figure === TITLE) {
@@ -247,6 +256,9 @@ function App() {
     <Canvas dpr={[1, 1.75]} gl={{alpha: false, antialias: false, powerPreference: 'high-performance'}} aria-label="손 모양으로 펼치는 영역" aria-describedby="instructions" tabIndex={0} fallback={<span>WebGL 2를 지원하는 브라우저에서 열어 주세요.</span>}>
       <Field {...stage}/>
     </Canvas>
+    <div className="portrait" ref={portrait} data-on="false" aria-hidden="true">
+      {DOMAINS.map(domain => <img key={domain.key} data-key={domain.key} data-on="false" src={`/portraits/${domain.key}.jpg`} alt="" decoding="async" style={{objectPosition: `${domain.face * 100}% 50%`}}/>)}
+    </div>
     <p className="caption" ref={caption} data-open="false" aria-live="polite"><span className="hanja"/></p>
     <div className="chrome" ref={chrome}>
       <ul className="guide" aria-hidden="true">
